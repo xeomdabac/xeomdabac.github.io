@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Xe Ôm Đà Bắc</title>
+  <link rel="manifest" href="manifest.json">
+  <script>
+    const KEY="f2701803-c2fe-4b92-b066-506caa55fb87",TEL="0981198109",B_KM=2,B_PR=12000,E_PR=4500;
+    var u="https://"+"unpkg."+"com/leaflet@1.9.4/dist/";
+    document.write('<link rel="stylesheet" href="'+u+'leaflet.css"><script src="'+u+'leaflet.js"><\/script>');
+  </script>
+  <style>
+    *{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#f4f6f8}
+    .hd{background:#0068FF;color:#fff;padding:14px;text-align:center;font-weight:bold;font-size:17px}
+    #map{height:220px;width:100%;background:#ddd}.box{padding:15px;max-width:500px;margin:auto}
+    .card{background:#fff;border-radius:12px;padding:15px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+    label{font-size:13px;font-weight:bold;color:#555;display:block;margin-bottom:5px}
+    .row{display:flex;gap:6px;margin-bottom:12px}input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:15px}
+    .btn{background:#eef4ff;color:#0068FF;border:1px solid #0068FF;border-radius:8px;padding:0 12px;font-weight:bold;cursor:pointer;white-space:nowrap}
+    .pbox{background:#f0f7ff;border:1px dashed #0068FF;border-radius:10px;padding:12px;text-align:center;margin:12px 0;display:none}
+    .pr{font-size:22px;font-weight:bold;color:#d93025;margin-top:4px}
+    .ord{width:100%;background:#0068FF;color:#fff;border:none;padding:14px;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer}
+    .ok{display:none;background:#e6f4ea;border:1px solid #34a853;color:#137333;padding:12px;border-radius:8px;margin-top:12px;text-align:center;font-size:14px}
+  </style>
+</head>
+<body>
+<div class="hd">🛵 XE ÔM ĐÀ BẮC & GIAO HÀNG</div>
+<div id="map"></div>
+<div class="box"><div class="card">
+  <label>Loại dịch vụ</label>
+  <select id="sv" onchange="calc()" style="margin-bottom:12px"><option value="Chở khách">🛵 Chở khách</option><option value="Giao hàng">📦 Giao hàng</option></select>
+  <label>Số điện thoại của bạn</label>
+  <div class="row"><input type="tel" id="ph" placeholder="Nhập SĐT (VD: 0987...)"></div>
+  <label>Điểm đón</label>
+  <div class="row"><input type="text" id="p1" placeholder="VD: Chợ Đà Bắc" oninput="c1=null"><button type="button" class="btn" onclick="gps()">📍 Vị trí tôi</button></div>
+  <label>Điểm đến</label>
+  <div class="row"><input type="text" id="p2" placeholder="VD: Phường Hòa Bình"><button type="button" class="btn" id="bc" onclick="go()">Tính tiền</button></div>
+  <div class="pbox" id="rb"><div id="dt" style="font-size:14px"></div><div class="pr" id="pt"></div></div>
+  <button type="button" class="ord" id="bo" onclick="send()">🚀 ĐẶT XE NGAY</button>
+  <div class="ok" id="ok"></div>
+</div></div>
+<script>
+  const ARC="https://geocode."+"arcgis."+"com/arcgis/rest/services/World/GeocodeServer";
+  const OSR="https://router."+"project-osrm."+"org/route/v1/driving/";
+  const PL={"da bac":[20.888,105.163],"cho da bac":[20.8875,105.1645],"tu ly":[20.8772,105.2607],"cao son":[20.915,105.115],"tan minh":[20.955,105.055],"hien luong":[20.855,105.185],"toan son":[20.895,105.215],"hoa binh":[20.8172,105.3376],"phuong hoa binh":[20.8172,105.3376],"cao phong":[20.703,105.324],"ky son":[20.902,105.398],"thanh son":[21.215,105.185],"viet tri":[21.3227,105.4019]};
+  let map=typeof L!=='undefined'?L.map('map').setView([20.888,105.163],13):null;
+  if(map)L.tileLayer("https://mt1."+"google."+"com/vt/lyrs=m&x={x}&y={y}&z={z}",{maxZoom:20}).addTo(map);
+  let c1=null,c2=null,ln=null,m1=null,m2=null,km=0,pr=0,real=true;
+
+  function gps(){
+    if(!navigator.geolocation)return alert("Không hỗ trợ GPS");
+    document.getElementById('p1').value="Đang lấy...";
+    navigator.geolocation.getCurrentPosition(async p=>{
+      c1=[p.coords.latitude,p.coords.longitude];
+      if(map){map.setView(c1,15);if(m1)map.removeLayer(m1);m1=L.marker(c1).addTo(map);}
+      try{let r=await fetch(ARC+"/reverseGeocode?f=pjson&location="+c1[1]+","+c1[0]),d=await r.json();document.getElementById('p1').value=d.address?.Match_addr||c1.join(',');}catch(e){document.getElementById('p1').value=c1.join(',');}
+    },()=>{alert("Bật GPS trên máy!");document.getElementById('p1').value="";});
+  }
+
+  async function geo(a){
+    let t=a.split(',');if(t.length===2&&!isNaN(t[0])&&!isNaN(t[1]))return[parseFloat(t[0]),parseFloat(t[1])];
+    try{let r=await fetch(ARC+"/findAddressCandidates?f=json&singleLine="+encodeURIComponent(a+", Việt Nam")+"&location=105.163,20.888&maxLocations=1"),d=await r.json();if(d.candidates?.length)return[d.candidates[0].location.y,d.candidates[0].location.x];}catch(e){}
+    let s=a.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase();
+    for(let k in PL)if(s.includes(k))return PL[k];
+    return null;
+  }
+
+  async function go(){
+    let a=document.getElementById('p1').value.trim(),b=document.getElementById('p2').value.trim(),bt=document.getElementById('bc');
+    if(!a||!b)return alert("Nhập đủ điểm đón và đến!");
+    bt.innerText="Tính...";bt.disabled=true;
+    try{
+      if(!c1)c1=await geo(a);c2=await geo(b);
+      if(!c1||!c2)return alert("Không thấy địa điểm, hãy nhập tên xã gần nhất!");
+      if(map){if(m1)map.removeLayer(m1);if(m2)map.removeLayer(m2);m1=L.marker(c1).addTo(map);m2=L.marker(c2).addTo(map);if(ln)map.removeLayer(ln);}
+      real=false;
+      try{
+        let ct=new AbortController(),tm=setTimeout(()=>ct.abort(),5000);
+        let r=await fetch(OSR+c1[1]+","+c1[0]+";"+c2[1]+","+c2[0]+"?overview=full&geometries=geojson",{signal:ct.signal});clearTimeout(tm);
+        let d=await r.json();
+        if(d.routes?.length){km=parseFloat((d.routes[0].distance/1000).toFixed(1));real=true;if(map){ln=L.geoJSON(d.routes[0].geometry,{color:'#0068FF',weight:5}).addTo(map);map.fitBounds(ln.getBounds(),{padding:[30,30]});}}
+      }catch(e){}
+      if(!real){
+        let R=6371,d1=(c2[0]-c1[0])*Math.PI/180,d2=(c2[1]-c1[1])*Math.PI/180,x=Math.sin(d1/2)**2+Math.cos(c1[0]*Math.PI/180)*Math.cos(c2[0]*Math.PI/180)*Math.sin(d2/2)**2;
+        km=parseFloat((R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))*1.35).toFixed(1));
+        if(map){ln=L.polyline([c1,c2],{color:'#0068FF',weight:4,dashArray:'8,8'}).addTo(map);map.fitBounds(ln.getBounds(),{padding:[40,40]});}
+      }
+      if(km<0.5)km=0.5;calc();
+    }catch(e){alert("Lỗi mạng!");}finally{bt.innerText="Tính tiền";bt.disabled=false;}
+  }
+
+  function calc(){
+    if(km<=0)return;
+    let t=B_PR+(km>B_KM?(km-B_KM)*E_PR:0);
+    pr=Math.round(t/1000)*1000+(document.getElementById('sv').value==="Giao hàng"?3000:0);
+    document.getElementById('rb').style.display='block';
+    document.getElementById('dt').innerText=(real?"Đường thực tế: ":"Ước tính: ~")+km+" km";
+    document.getElementById('pt').innerText=pr.toLocaleString('vi-VN')+" đ";
+  }
+
+  async function send(){
+    let ph=document.getElementById('ph').value.trim(),a=document.getElementById('p1').value.trim(),b=document.getElementById('p2').value.trim();
+    if(!ph||ph.length<9)return alert("Nhập đúng SĐT của bạn!");
+    if(!a||!b)return alert("Nhập đủ điểm đón và đến!");
+    if(pr===0)await go();if(pr===0)return;
+    let bo=document.getElementById('bo');bo.innerText="⏳ Đang gửi...";bo.disabled=true;
+    let fd=new FormData();
+    fd.append("access_key",KEY);
+    fd.append("subject","🛵 ĐƠN XE MỚI - "+ph+" ("+pr.toLocaleString('vi-VN')+"đ)");
+    fd.append("from_name","App Xe Ôm Đà Bắc");
+    fd.append("SĐT Khách",ph);
+    fd.append("Nhắn Zalo khách","https://zalo.me"+ph);
+    fd.append("Dịch vụ",document.getElementById('sv').value);
+    fd.append("Điểm đón",a);
+    fd.append("Điểm đến",b);
+    fd.append("Quãng đường",km+" km");
+    fd.append("Giá cước",pr.toLocaleString('vi-VN')+" đ");
+    fd.append("Bản đồ đón","https://google.com"+c1[0]+","+c1[1]);
+    try{
+      let r=await fetch("https://api."+"web3forms."+"com/submit",{method:"POST",body:fd});
+      let d=await r.json();
+      if(d.success){let ok=document.getElementById('ok');ok.style.display="block";ok.innerHTML="✅ <b>ĐẶT XE THÀNH CÔNG!</b><br>Tài xế sẽ gọi/nhắn Zalo ngay.<br>(Hotline: <b>"+TEL+"</b>)";}
+      else alert("Lỗi: "+(d.message||"Chưa kích hoạt key")+". Gọi trực tiếp: "+TEL);
+    }catch(e){alert("Lỗi mạng, gọi trực tiếp: "+TEL);}finally{bo.innerText="🚀 ĐẶT XE NGAY";bo.disabled=false;}
+  }
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

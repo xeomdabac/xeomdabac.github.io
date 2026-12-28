@@ -1,0 +1,15 @@
+{
+  "name": "Đặt Xe Ôm Riêng",
+  "short_name": "Đặt Xe Ôm",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0068FF",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

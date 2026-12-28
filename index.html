@@ -6,7 +6,7 @@
   <title>Xe Ôm Đà Bắc</title>
   <link rel="manifest" href="manifest.json">
   <script>
-    const KEY="f2701893-c2fe-4b92-b066-506caa55fb87",TEL="0981198109",B_KM=2,B_PR=12000,E_PR=4500;
+    const KEY="DAN_MA_KEY_CUA_BAN_VAO_DAY",TEL="0981198109",B_KM=2,B_PR=12000,E_PR=4500;
     var u="https://"+"unpkg."+"com/leaflet@1.9.4/dist/";
     document.write('<link rel="stylesheet" href="'+u+'leaflet.css"><script src="'+u+'leaflet.js"><\/script>');
   </script>
@@ -37,9 +37,9 @@
     <select id="sv" onchange="calc()" style="width:45%"><option value="Chở khách">🛵 Chở khách</option><option value="Giao hàng">📦 Giao hàng</option></select>
     <input type="tel" id="ph" placeholder="Nhập SĐT của bạn...">
   </div>
-  <label>🟢 Điểm đón (Gõ địa chỉ, bấm Vị trí tôi hoặc chạm bản đồ)</label>
+  <label>🟢 Điểm đón (Gõ chữ, bấm Vị trí tôi hoặc chạm bản đồ)</label>
   <div class="row"><input type="text" id="p1" placeholder="VD: Chợ Đà Bắc" oninput="c1=null" onfocus="setM(1)"><button type="button" class="btn" onclick="gps()">📍 Vị trí tôi</button></div>
-  <label>🔴 Điểm đến (Gõ địa chỉ hoặc chạm bản đồ)</label>
+  <label>🔴 Điểm đến (Gõ chữ hoặc chạm bản đồ)</label>
   <div class="row"><input type="text" id="p2" placeholder="VD: Phường Hòa Bình" oninput="c2=null" onfocus="setM(2)"><button type="button" class="btn" id="bc" onclick="go()">Tính tiền</button></div>
   <div class="pbox" id="rb"><div id="dt" style="font-size:13px"></div><div class="pr" id="pt"></div></div>
   <button type="button" class="ord" id="bo" onclick="send()">🚀 ĐẶT XE NGAY</button>
@@ -58,17 +58,14 @@
 
   async function rev(lat,lon,id){
     let el=document.getElementById(id);el.value="Đang lấy...";
-    try{let r=await fetch(ARC+"/reverseGeocode?f=pjson&location="+lon+","+lat),d=await r.json();el.value=d.address?.Match_addr||(lat.toFixed(5)+","+lon.toFixed(5));}
-    catch(e){el.value=lat.toFixed(5)+","+lon.toFixed(5);}
+    try{let r=await fetch(ARC+"/reverseGeocode?f=pjson&location="+lon+","+lat),d=await r.json();el.value=d.address?.Match_addr||(lat.toFixed(5)+","+lon.toFixed(5));}catch(e){el.value=lat.toFixed(5)+","+lon.toFixed(5);}
   }
 
-  if(map){
-    map.on('click',async e=>{
-      let lat=e.latlng.lat,lon=e.latlng.lng;
-      if(m===1){c1=[lat,lon];if(m1)map.removeLayer(m1);m1=L.marker(c1,{icon:pin('#22c55e')}).addTo(map);await rev(lat,lon,'p1');setM(2);if(c2)go();}
-      else{c2=[lat,lon];if(m2)map.removeLayer(m2);m2=L.marker(c2,{icon:pin('#ef4444')}).addTo(map);await rev(lat,lon,'p2');if(c1)go();}
-    });
-  }
+  if(map)map.on('click',async e=>{
+    let lat=e.latlng.lat,lon=e.latlng.lng;
+    if(m===1){c1=[lat,lon];if(m1)map.removeLayer(m1);m1=L.marker(c1,{icon:pin('#22c55e')}).addTo(map);await rev(lat,lon,'p1');setM(2);if(c2)go();}
+    else{c2=[lat,lon];if(m2)map.removeLayer(m2);m2=L.marker(c2,{icon:pin('#ef4444')}).addTo(map);await rev(lat,lon,'p2');if(c1)go();}
+  });
 
   function gps(){
     if(!navigator.geolocation)return alert("Không hỗ trợ GPS");
@@ -135,3 +132,4 @@
     try{
       let r=await fetch("https://api."+"web3forms."+"com/submit",{method:"POST",body:fd});let d=await r.json();
       if(d.success){let ok=document.getElementById('ok');ok.style.display="block";ok.innerHTML="✅ <b>ĐẶT XE THÀNH CÔNG!</b><br>Tài xế sẽ gọi/nhắn Zalo ngay.<br>(Hotline: <b>"+TEL+"</b>)";}
+      else alert("Lỗi: "+(d.message||"Chưa điền đúng Key")+". Gọi trực tiếp: "+TEL);

@@ -133,3 +133,8 @@
       let r=await fetch("https://api."+"web3forms."+"com/submit",{method:"POST",body:fd});let d=await r.json();
       if(d.success){let ok=document.getElementById('ok');ok.style.display="block";ok.innerHTML="✅ <b>ĐẶT XE THÀNH CÔNG!</b><br>Tài xế sẽ gọi/nhắn Zalo ngay.<br>(Hotline: <b>"+TEL+"</b>)";}
       else alert("Lỗi: "+(d.message||"Chưa điền đúng Key")+". Gọi trực tiếp: "+TEL);
+          }catch(e){alert("Lỗi mạng, gọi trực tiếp: "+TEL);}finally{bo.innerText="🚀 ĐẶT XE NGAY";bo.disabled=false;}
+  }
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
+

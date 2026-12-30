@@ -6,167 +6,129 @@
   <title>Xe Ôm Đà Bắc</title>
   <link rel="manifest" href="manifest.json">
   <script>
-    const KEY="f2701893-c2fe-4b92-b066-506caa55fb87",TEL="0337076463",B_KM=2,B_PR=12000,E_PR=4500;
+    const DB_URL="https://firebasedatabase.app";
+    const KEY="DAN_MA_KEY_CUA_BAN_VAO_DAY",TEL="0981198109",B_KM=2,B_PR=12000,E_PR=4500;
     var u="https://"+"unpkg."+"com/leaflet@1.9.4/dist/";
     document.write('<link rel="stylesheet" href="'+u+'leaflet.css"><script src="'+u+'leaflet.js"><\/script>');
   </script>
   <style>
-    *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+    *{box-sizing:border-box;font-family:-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
     body,html{margin:0;padding:0;height:100%;overflow:hidden;background:#e5e3df}
-    #map{position:fixed;top:0;left:0;width:100%;height:62%;z-index:1}
-    .top-bar{position:fixed;top:12px;left:12px;right:12px;z-index:1000;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
-    .brand{background:rgba(255,255,255,.95);padding:8px 14px;border-radius:24px;font-weight:800;font-size:14px;color:#0068FF;box-shadow:0 3px 12px rgba(0,0,0,.15);pointer-events:auto;display:flex;align-items:center;gap:6px}
-    .call-btn{background:#00b14f;color:#fff;text-decoration:none;padding:8px 14px;border-radius:24px;font-weight:700;font-size:13px;box-shadow:0 3px 12px rgba(0,177,79,.35);pointer-events:auto}
-    .map-tools{position:fixed;top:60px;right:12px;z-index:1000;display:flex;flex-direction:column;gap:8px}
-    .tool-btn{background:#fff;border:none;border-radius:12px;padding:8px 10px;font-size:12px;font-weight:700;color:#333;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer}
-    .tip-pill{position:fixed;top:60px;left:12px;z-index:1000;background:rgba(17,24,39,.85);color:#fff;padding:7px 12px;border-radius:20px;font-size:12px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
-    .tip-pill button{background:#0068FF;color:#fff;border:none;border-radius:10px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer}
-    .sheet{position:fixed;bottom:0;left:0;right:0;z-index:1001;background:#fff;border-radius:22px 22px 0 0;padding:12px 16px 18px;box-shadow:0 -4px 20px rgba(0,0,0,.14);max-width:540px;margin:auto;max-height:56vh;overflow-y:auto}
-    .handle{width:38px;height:4px;background:#d1d5db;border-radius:4px;margin:0 auto 10px}
+    #map{position:fixed;top:0;left:0;width:100%;height:58%;z-index:1}
+    .top-bar{position:fixed;top:12px;left:12px;right:12px;z-index:1000;display:flex;justify-content:space-between;align-items:center}
+    .brand{background:#fff;padding:8px 14px;border-radius:24px;font-weight:800;font-size:14px;color:#0068FF;box-shadow:0 3px 12px rgba(0,0,0,.15)}
+    .call-btn{background:#00b14f;color:#fff;text-decoration:none;padding:8px 14px;border-radius:24px;font-weight:700;font-size:13px;box-shadow:0 3px 12px rgba(0,177,79,.35)}
+    .tip-pill{position:fixed;top:58px;left:12px;z-index:1000;background:rgba(17,24,39,.85);color:#fff;padding:6px 12px;border-radius:20px;font-size:12px;display:flex;align-items:center;gap:6px}
+    .tip-pill button{background:#0068FF;color:#fff;border:none;border-radius:10px;padding:3px 8px;font-size:11px;font-weight:700}
+    .sat-btn{position:fixed;top:58px;right:12px;z-index:1000;background:#fff;border:none;border-radius:12px;padding:7px 10px;font-size:12px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+    .sheet{position:fixed;bottom:0;left:0;right:0;z-index:1001;background:#fff;border-radius:22px 22px 0 0;padding:12px 16px 18px;box-shadow:0 -4px 20px rgba(0,0,0,.14);max-width:540px;margin:auto;max-height:60vh;overflow-y:auto}
     .sv-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-    .sv-card{border:1.5px solid #e5e7eb;border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:8px;cursor:pointer;background:#f9fafb;transition:.15s}
+    .sv-card{border:1.5px solid #e5e7eb;border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:8px;cursor:pointer;background:#f9fafb}
     .sv-card.active{border-color:#0068FF;background:#eff6ff}
-    .sv-card b{font-size:13px;display:block;color:#111}.sv-card span{font-size:11px;color:#6b7280}
-    .route-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:8px 10px;margin-bottom:10px;position:relative}
-    .r-row{display:flex;align-items:center;gap:8px}
-    .r-row+.r-row{border-top:1px solid #e2e8f0;margin-top:6px;padding-top:6px}
-    .dot-g{width:10px;height:10px;border-radius:50%;background:#10b981;flex-shrink:0}
-    .dot-r{width:10px;height:10px;border-radius:50%;background:#ef4444;flex-shrink:0}
-    .r-in{border:none;background:transparent;width:100%;font-size:14px;padding:4px 0;outline:none;color:#111}
-    .mini-btn{background:#e0e7ff;color:#0068FF;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
-    .ph-row{display:flex;gap:8px;margin-bottom:10px}
-    .ph-in{width:100%;padding:10px 12px;border:1.5px solid #e5e7eb;border-radius:12px;font-size:14px;outline:none}
-    .ph-in:focus{border-color:#0068FF}
-    .fare-bar{display:none;justify-content:space-between;align-items:center;background:#f0fdf4;border:1px solid #bbf7d0;padding:10px 14px;border-radius:12px;margin-bottom:10px}
-    .fare-km{font-size:12px;color:#166534;font-weight:600}
-    .fare-pr{font-size:20px;font-weight:800;color:#dc2626}
-    .cta{width:100%;background:linear-gradient(135deg,#0068FF,#0052cc);color:#fff;border:none;padding:14px;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(0,104,255,.3)}
-    .cta:disabled{opacity:.6}
-    .ok{display:none;background:#ecfdf5;border:1px solid #10b981;color:#065f46;padding:10px;border-radius:12px;margin-top:8px;text-align:center;font-size:13px;line-height:1.4}
+    .route-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:8px 10px;margin-bottom:10px}
+    .r-row{display:flex;align-items:center;gap:8px}.r-row+.r-row{border-top:1px solid #e2e8f0;margin-top:6px;padding-top:6px}
+    .dot-g{width:10px;height:10px;border-radius:50%;background:#10b981;flex-shrink:0}.dot-r{width:10px;height:10px;border-radius:50%;background:#ef4444;flex-shrink:0}
+    .r-in{border:none;background:transparent;width:100%;font-size:14px;padding:4px 0;outline:none}
+    .mini-btn{background:#e0e7ff;color:#0068FF;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+    .ph-in{width:100%;padding:10px 12px;border:1.5px solid #e5e7eb;border-radius:12px;font-size:14px;margin-bottom:10px;outline:none}
+    .fare-bar{display:none;justify-content:space-between;align-items:center;background:#f0fdf4;border:1px solid #bbf7d0;padding:10px 12px;border-radius:12px;margin-bottom:8px}
+    .steps-box{display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:8px 10px;margin-bottom:10px;max-height:100px;overflow-y:auto;font-size:12px}
+    .step-li{padding:4px 0;border-bottom:1px dashed #e2e8f0;color:#334155}
+    .gmap-btn{display:inline-block;background:#2563eb;color:#fff;text-decoration:none;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700}
+    .cta{width:100%;background:#0068FF;color:#fff;border:none;padding:14px;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer}
+    .status-box{display:none;text-align:center;padding:14px;border-radius:14px;background:#eff6ff;border:1.5px solid #0068FF}
   </style>
-</head>
-<body>
+</head><body>
 <div id="map"></div>
-<div class="top-bar">
-  <div class="brand">🛵 XE ÔM ĐÀ BẮC</div>
-  <a href="tel:0337076463" class="call-btn">📞 Gọi ngay</a>
-</div>
+<div class="top-bar"><div class="brand">🛵 XE ÔM ĐÀ BẮC</div><a href="tel:0981198109" class="call-btn">📞 Gọi ngay</a></div>
 <div class="tip-pill"><span id="tip">👆 Chạm bản đồ ghim <b>🟢 Đón</b></span><button type="button" onclick="setM(m===1?2:1)">Đổi</button></div>
-<div class="map-tools">
-  <button type="button" class="tool-btn" onclick="gps()">📍 Vị trí tôi</button>
-  <button type="button" class="tool-btn" id="satBtn" onclick="toggleSat()">🛰️ Vệ tinh</button>
-</div>
+<button type="button" class="sat-btn" id="satBtn" onclick="toggleSat()">🛰️ Vệ tinh</button>
 <div class="sheet">
-  <div class="handle"></div>
-  <div class="sv-grid">
-    <div class="sv-card active" id="sv1" onclick="setSv('Chở khách',1)"><div style="font-size:22px">🛵</div><div><b>Xe Ôm</b><span>Đón tận nơi</span></div></div>
-    <div class="sv-card" id="sv2" onclick="setSv('Giao hàng',2)"><div style="font-size:22px">📦</div><div><b>Giao Hàng</b><span>Siêu tốc Đà Bắc</span></div></div>
+  <div id="formArea">
+    <div class="sv-grid">
+      <div class="sv-card active" id="sv1" onclick="setSv('Chở khách',1)"><div>🛵</div><div><b style="font-size:13px">Xe Ôm</b></div></div>
+      <div class="sv-card" id="sv2" onclick="setSv('Giao hàng',2)"><div>📦</div><div><b style="font-size:13px">Giao Hàng</b></div></div>
+    </div>
+    <div class="route-box">
+      <div class="r-row"><div class="dot-g"></div><input type="text" class="r-in" id="p1" placeholder="Điểm đón (Gõ hoặc chạm bản đồ)" oninput="c1=null" onfocus="setM(1)"><button type="button" class="mini-btn" onclick="gps()">Định vị</button></div>
+      <div class="r-row"><div class="dot-r"></div><input type="text" class="r-in" id="p2" placeholder="Điểm đến (Gõ hoặc chạm bản đồ)" oninput="c2=null" onfocus="setM(2)"><button type="button" class="mini-btn" id="bc" onclick="go()">Tính giá</button></div>
+    </div>
+    <input type="tel" class="ph-in" id="ph" placeholder="📱 Nhập số điện thoại của bạn...">
+    <div class="fare-bar" id="rb">
+      <div><div style="font-size:11px">Cước dự kiến</div><b id="dt" style="font-size:13px;color:#166534">0 km</b></div>
+      <div style="display:flex;align-items:center;gap:8px"><b id="pt" style="font-size:20px;color:#dc2626">0 đ</b><a id="gmapNav" href="#" target="_blank" class="gmap-btn">🧭 Chỉ đường</a></div>
+    </div>
+    <div class="steps-box" id="stepBox"></div>
+    <button type="button" class="cta" id="bo" onclick="send()">ĐẶT XE NGAY</button>
   </div>
-  <div class="route-box">
-    <div class="r-row"><div class="dot-g"></div><input type="text" class="r-in" id="p1" placeholder="Điểm đón (Gõ hoặc chạm bản đồ)" oninput="c1=null" onfocus="setM(1)"><button type="button" class="mini-btn" onclick="gps()">Định vị</button></div>
-    <div class="r-row"><div class="dot-r"></div><input type="text" class="r-in" id="p2" placeholder="Điểm đến (Gõ hoặc chạm bản đồ)" oninput="c2=null" onfocus="setM(2)"><button type="button" class="mini-btn" id="bc" onclick="go()">Tính giá</button></div>
+  <div class="status-box" id="stBox">
+    <div id="stIcon" style="font-size:32px;margin-bottom:6px">⏳</div>
+    <b id="stTitle" style="font-size:16px;color:#0068FF">ĐANG GỬI ĐƠN CHO TÀI XẾ...</b>
+    <div id="stDesc" style="font-size:13px;color:#4b5563;margin:6px 0 12px">Vui lòng giữ màn hình để nhận xác nhận</div>
+    <button type="button" onclick="resetOrder()" style="background:#fff;border:1px solid #ccc;padding:8px 16px;border-radius:10px;font-weight:bold">Đặt chuyến khác</button>
   </div>
-  <div class="ph-row"><input type="tel" class="ph-in" id="ph" placeholder="📱 Nhập số điện thoại của bạn để tài xế gọi..."></div>
-  <div class="fare-bar" id="rb">
-    <div><div style="font-size:11px;color:#4b5563">Cước phí dự kiến</div><div class="fare-km" id="dt">0 km</div></div>
-    <div class="fare-pr" id="pt">0 đ</div>
-  </div>
-  <button type="button" class="cta" id="bo" onclick="send()">ĐẶT XE NGAY</button>
-  <div class="ok" id="ok"></div>
 </div>
 <script>
   const ARC="https://geocode."+"arcgis."+"com/arcgis/rest/services/World/GeocodeServer";
   const OSR="https://router."+"project-osrm."+"org/route/v1/driving/";
   const PL={"da bac":[20.888,105.163],"cho da bac":[20.8875,105.1645],"tu ly":[20.8772,105.2607],"cao son":[20.915,105.115],"tan minh":[20.955,105.055],"hien luong":[20.855,105.185],"toan son":[20.895,105.215],"hoa binh":[20.8172,105.3376],"phuong hoa binh":[20.8172,105.3376],"cao phong":[20.703,105.324],"ky son":[20.902,105.398],"thanh son":[21.215,105.185],"viet tri":[21.3227,105.4019]};
   let map=typeof L!=='undefined'?L.map('map',{zoomControl:false}).setView([20.888,105.163],14):null;
-  let tileM=typeof L!=='undefined'?L.tileLayer("https://mt1."+"google."+"com/vt/lyrs=m&x={x}&y={y}&z={z}",{maxZoom:20}):null;
-  let tileY=typeof L!=='undefined'?L.tileLayer("https://mt1."+"google."+"com/vt/lyrs=y&x={x}&y={y}&z={z}",{maxZoom:20}):null;
-  if(map&&tileM)tileM.addTo(map);
-  let isSat=false,c1=null,c2=null,ln=null,m1=null,m2=null,km=0,pr=0,real=true,m=1,svVal="Chở khách";
+  let tM=typeof L!=='undefined'?L.tileLayer("https://mt1."+"google."+"com/vt/lyrs=m&x={x}&y={y}&z={z}",{maxZoom:20}):null;
+  let tY=typeof L!=='undefined'?L.tileLayer("https://mt1."+"google."+"com/vt/lyrs=y&x={x}&y={y}&z={z}",{maxZoom:20}):null;
+  if(map&&tM)tM.addTo(map);
+  let isSat=false,c1=null,c2=null,ln=null,m1=null,m2=null,km=0,pr=0,m=1,svVal="Chở khách",pollTimer=null;
 
-  function toggleSat(){
-    if(!map)return;isSat=!isSat;
-    if(isSat){map.removeLayer(tileM);tileY.addTo(map);document.getElementById('satBtn').innerText="🗺️ Bản đồ";}
-    else{map.removeLayer(tileY);tileM.addTo(map);document.getElementById('satBtn').innerText="🛰️ Vệ tinh";}
-  }
-  function setSv(v,idx){svVal=v;document.getElementById('sv1').className='sv-card'+(idx===1?' active':'');document.getElementById('sv2').className='sv-card'+(idx===2?' active':'');calc();}
-  function pin(c){return typeof L!=='undefined'?L.divIcon({className:'',html:'<div style="width:20px;height:20px;background:'+c+';border:3px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.5)"></div>',iconSize:[20,20],iconAnchor:[10,10]}):null;}
+  function toggleSat(){if(!map)return;isSat=!isSat;if(isSat){map.removeLayer(tM);tY.addTo(map);document.getElementById('satBtn').innerText="🗺️ Bản đồ";}else{map.removeLayer(tY);tM.addTo(map);document.getElementById('satBtn').innerText="🛰️ Vệ tinh";}}
+  function setSv(v,i){svVal=v;document.getElementById('sv1').className='sv-card'+(i===1?' active':'');document.getElementById('sv2').className='sv-card'+(i===2?' active':'');calc();}
+  function pin(c){return typeof L!=='undefined'?L.divIcon({className:'',html:'<div style="width:18px;height:18px;background:'+c+';border:3px solid #fff;border-radius:50%;box-shadow:0 2px 5px rgba(0,0,0,.5)"></div>',iconSize:[18,18],iconAnchor:[9,9]}):null;}
   function setM(v){m=v;document.getElementById('tip').innerHTML=v===1?'👆 Chạm bản đồ ghim <b>🟢 Đón</b>':'👆 Chạm bản đồ ghim <b>🔴 Đến</b>';}
+  async function rev(lat,lon,id){let el=document.getElementById(id);el.value="Đang lấy...";try{let r=await fetch(ARC+"/reverseGeocode?f=pjson&location="+lon+","+lat),d=await r.json();el.value=d.address?.Match_addr||(lat.toFixed(5)+","+lon.toFixed(5));}catch(e){el.value=lat.toFixed(5)+","+lon.toFixed(5);}}
+  if(map)map.on('click',async e=>{let lat=e.latlng.lat,lon=e.latlng.lng;if(m===1){c1=[lat,lon];if(m1)map.removeLayer(m1);m1=L.marker(c1,{icon:pin('#10b981')}).addTo(map);await rev(lat,lon,'p1');setM(2);if(c2)go();}else{c2=[lat,lon];if(m2)map.removeLayer(m2);m2=L.marker(c2,{icon:pin('#ef4444')}).addTo(map);await rev(lat,lon,'p2');if(c1)go();}});
+  function gps(){if(!navigator.geolocation)return alert("Bật GPS");navigator.geolocation.getCurrentPosition(async p=>{c1=[p.coords.latitude,p.coords.longitude];if(map){map.setView(c1,16);if(m1)map.removeLayer(m1);m1=L.marker(c1,{icon:pin('#10b981')}).addTo(map);}await rev(c1[0],c1[1],'p1');setM(2);if(c2)go();});}
+  async function geo(a){let t=a.split(',');if(t.length===2&&!isNaN(t[0]))return[parseFloat(t[0]),parseFloat(t[1])];try{let r=await fetch(ARC+"/findAddressCandidates?f=json&singleLine="+encodeURIComponent(a+", Việt Nam")+"&location=105.163,20.888&maxLocations=1"),d=await r.json();if(d.candidates?.length)return[d.candidates[0].location.y,d.candidates[0].location.x];}catch(e){}let s=a.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase();for(let k in PL)if(s.includes(k))return PL[k];return null;}
 
-  async function rev(lat,lon,id){
-    let el=document.getElementById(id);el.value="Đang lấy tên đường...";
-    try{let r=await fetch(ARC+"/reverseGeocode?f=pjson&location="+lon+","+lat),d=await r.json();el.value=d.address?.Match_addr||(lat.toFixed(5)+","+lon.toFixed(5));}catch(e){el.value=lat.toFixed(5)+","+lon.toFixed(5);}
-  }
-  if(map)map.on('click',async e=>{
-    let lat=e.latlng.lat,lon=e.latlng.lng;
-    if(m===1){c1=[lat,lon];if(m1)map.removeLayer(m1);m1=L.marker(c1,{icon:pin('#10b981')}).addTo(map);await rev(lat,lon,'p1');setM(2);if(c2)go();}
-    else{c2=[lat,lon];if(m2)map.removeLayer(m2);m2=L.marker(c2,{icon:pin('#ef4444')}).addTo(map);await rev(lat,lon,'p2');if(c1)go();}
-  });
-  function gps(){
-    if(!navigator.geolocation)return alert("Không hỗ trợ GPS");
-    navigator.geolocation.getCurrentPosition(async p=>{
-      c1=[p.coords.latitude,p.coords.longitude];
-      if(map){map.setView(c1,16);if(m1)map.removeLayer(m1);m1=L.marker(c1,{icon:pin('#10b981')}).addTo(map);}
-      await rev(c1[0],c1[1],'p1');setM(2);if(c2)go();
-    },()=>alert("Vui lòng bật GPS trên điện thoại!"));
-  }
-  async function geo(a){
-    let t=a.split(',');if(t.length===2&&!isNaN(t[0])&&!isNaN(t[1]))return[parseFloat(t[0]),parseFloat(t[1])];
-    try{let r=await fetch(ARC+"/findAddressCandidates?f=json&singleLine="+encodeURIComponent(a+", Việt Nam")+"&location=105.163,20.888&maxLocations=1"),d=await r.json();if(d.candidates?.length)return[d.candidates[0].location.y,d.candidates[0].location.x];}catch(e){}
-    let s=a.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase();
-    for(let k in PL)if(s.includes(k))return PL[k];
-    return null;
-  }
   async function go(){
     let a=document.getElementById('p1').value.trim(),b=document.getElementById('p2').value.trim(),bt=document.getElementById('bc');
-    if(!a||!b)return alert("Nhập hoặc chạm bản đồ chọn đủ điểm đón và đến!");
-    bt.innerText="...";bt.disabled=true;
+    if(!a||!b)return alert("Chọn đủ điểm đón và đến!");bt.innerText="...";bt.disabled=true;
     try{
-      if(!c1)c1=await geo(a);if(!c2)c2=await geo(b);
-      if(!c1||!c2)return alert("Không thấy địa điểm, hãy chạm trực tiếp lên bản đồ!");
+      if(!c1)c1=await geo(a);if(!c2)c2=await geo(b);if(!c1||!c2)return alert("Hãy chạm trực tiếp lên bản đồ!");
       if(map){if(m1)map.removeLayer(m1);if(m2)map.removeLayer(m2);m1=L.marker(c1,{icon:pin('#10b981')}).addTo(map);m2=L.marker(c2,{icon:pin('#ef4444')}).addTo(map);if(ln)map.removeLayer(ln);}
-      real=false;
+      let real=false,sb=document.getElementById('stepBox');sb.style.display='none';
       try{
-        let ct=new AbortController(),tm=setTimeout(()=>ct.abort(),5000);
-        let r=await fetch(OSR+c1[1]+","+c1[0]+";"+c2[1]+","+c2[0]+"?overview=full&geometries=geojson",{signal:ct.signal});clearTimeout(tm);
-        let d=await r.json();
-        if(d.routes?.length){km=parseFloat((d.routes[0].distance/1000).toFixed(1));real=true;if(map){ln=L.geoJSON(d.routes[0].geometry,{color:'#0068FF',weight:5}).addTo(map);map.fitBounds(ln.getBounds(),{padding:[40,40]});}}
+        let r=await fetch(OSR+c1[1]+","+c1[0]+";"+c2[1]+","+c2[0]+"?overview=full&geometries=geojson&steps=true"),d=await r.json();
+        if(d.routes?.length){
+          km=parseFloat((d.routes[0].distance/1000).toFixed(1));real=true;
+          if(map){ln=L.geoJSON(d.routes[0].geometry,{color:'#0068FF',weight:5}).addTo(map);map.fitBounds(ln.getBounds(),{padding:[40,40]});}
+          let steps=d.routes[0].legs[0].steps;
+          if(steps?.length){sb.style.display='block';sb.innerHTML='<b style="color:#0068FF">🧭 Lộ trình:</b>'+steps.map((s,i)=>`<div class="step-li">${i+1}. ${s.name||'Đường nhánh'} (${s.distance>=1000?(s.distance/1000).toFixed(1)+' km':Math.round(s.distance)+' m'})</div>`).join('');}
+        }
       }catch(e){}
-      if(!real){
-        let R=6371,d1=(c2[0]-c1[0])*Math.PI/180,d2=(c2[1]-c1[1])*Math.PI/180,x=Math.sin(d1/2)**2+Math.cos(c1[0]*Math.PI/180)*Math.cos(c2[0]*Math.PI/180)*Math.sin(d2/2)**2;
-        km=parseFloat((R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))*1.35).toFixed(1));
-        if(map){ln=L.polyline([c1,c2],{color:'#0068FF',weight:4,dashArray:'8,8'}).addTo(map);map.fitBounds(ln.getBounds(),{padding:[40,40]});}
-      }
-      if(km<0.5)km=0.5;calc();
-    }catch(e){alert("Lỗi mạng!");}finally{bt.innerText="Tính giá";bt.disabled=false;}
+      if(!real){let R=6371,d1=(c2[0]-c1[0])*Math.PI/180,d2=(c2[1]-c1[1])*Math.PI/180,x=Math.sin(d1/2)**2+Math.cos(c1[0]*Math.PI/180)*Math.cos(c2[0]*Math.PI/180)*Math.sin(d2/2)**2;km=parseFloat((R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))*1.35).toFixed(1));if(map){ln=L.polyline([c1,c2],{color:'#0068FF',weight:4,dashArray:'8,8'}).addTo(map);map.fitBounds(ln.getBounds(),{padding:[40,40]});}}
+      if(km<0.5)km=0.5;
+      document.getElementById('gmapNav').href="https://www."+"google."+"com/maps/dir/?api=1&origin="+c1[0]+","+c1[1]+"&destination="+c2[0]+","+c2[1];
+      calc();
+    }finally{bt.innerText="Tính giá";bt.disabled=false;}
   }
-  function calc(){
-    if(km<=0)return;
-    let t=B_PR+(km>B_KM?(km-B_KM)*E_PR:0);
-    pr=Math.round(t/1000)*1000+(svVal==="Giao hàng"?3000:0);
-    document.getElementById('rb').style.display='flex';
-    document.getElementById('dt').innerText=(real?"Đường thực tế: ":"Ước tính: ~")+km+" km";
-    document.getElementById('pt').innerText=pr.toLocaleString('vi-VN')+" đ";
-  }
+
+  function calc(){if(km<=0)return;let t=B_PR+(km>B_KM?(km-B_KM)*E_PR:0);pr=Math.round(t/1000)*1000+(svVal==="Giao hàng"?3000:0);document.getElementById('rb').style.display='flex';document.getElementById('dt').innerText=km+" km";document.getElementById('pt').innerText=pr.toLocaleString('vi-VN')+" đ";}
+
   async function send(){
     let ph=document.getElementById('ph').value.trim(),a=document.getElementById('p1').value.trim(),b=document.getElementById('p2').value.trim();
-    if(!ph||ph.length<9)return alert("Nhập đúng SĐT của bạn!");
-    if(!a||!b)return alert("Chọn đủ điểm đón và đến!");
-    if(pr===0)await go();if(pr===0)return;
-    let bo=document.getElementById('bo');bo.innerText="⏳ ĐANG GỬI ĐƠN...";bo.disabled=true;
-    let fd=new FormData();
-    fd.append("access_key",KEY);fd.append("subject","🛵 ĐƠN XE MỚI - "+ph+" ("+pr.toLocaleString('vi-VN')+"đ)");fd.append("from_name","App Xe Ôm Đà Bắc");
-    fd.append("SĐT Khách",ph);fd.append("Zalo khách","https://zalo.me"+ph);fd.append("Dịch vụ",svVal);
-    fd.append("Điểm đón",a);fd.append("Điểm đến",b);fd.append("Quãng đường",km+" km");fd.append("Giá cước",pr.toLocaleString('vi-VN')+" đ");
-    fd.append("Bản đồ đón","https://google.com"+c1[0]+","+c1[1]);
-    fd.append("Bản đồ đến","https://google.com"+c2[0]+","+c2[1]);
-    try{
-      let r=await fetch("https://api."+"web3forms."+"com/submit",{method:"POST",body:fd});let d=await r.json();
-      if(d.success){let ok=document.getElementById('ok');ok.style.display="block";ok.innerHTML="✅ <b>ĐẶT XE THÀNH CÔNG!</b><br>Tài xế sẽ gọi/nhắn Zalo ngay (<b>"+TEL+"</b>)";}
-      else alert("Lỗi: "+(d.message||"Chưa điền đúng Key")+". Gọi trực tiếp: "+TEL);
-    }catch(e){alert("Lỗi mạng, gọi trực tiếp: "+TEL);}finally{bo.innerText="ĐẶT XE NGAY";bo.disabled=false;}
+    if(!ph||ph.length<9)return alert("Nhập đúng SĐT!");if(!a||!b)return alert("Chọn đủ điểm!");if(pr===0)await go();if(pr===0)return;
+    let id="don_"+Date.now();
+    let order={id:id,phone:ph,service:svVal,pickup:a,dropoff:b,km:km,price:pr,lat1:c1[0],lon1:c1[1],lat2:c2[0],lon2:c2[1],status:"waiting",time:new Date().toLocaleTimeString('vi-VN')};
+    await fetch(DB_URL+"/orders/"+id+".json",{method:"PUT",body:JSON.stringify(order)});
+    if(KEY&&KEY.length>10){
+      let fd=new FormData();fd.append("access_key",KEY);fd.append("subject","🛵 ĐƠN MỚI: "+ph+" ("+pr.toLocaleString('vi-VN')+"đ)");fd.append("SĐT",ph);fd.append("Đón",a);fd.append("Đến",b);fd.append("Giá",pr+"đ");
+      fetch("https://api."+"web3forms."+"com/submit",{method:"POST",body:fd}).catch(()=>{});
+    }
+    document.getElementById('formArea').style.display='none';document.getElementById('stBox').style.display='block';
+    pollTimer=setInterval(async()=>{
+      let r=await fetch(DB_URL+"/orders/"+id+".json"),d=await r.json();
+      if(d&&d.status==="accepted"){document.getElementById('stIcon').innerText="🛵";document.getElementById('stTitle').innerText="TÀI XẾ ĐÃ NHẬN CUỐC!";document.getElementById('stTitle').style.color="#10b981";document.getElementById('stDesc').innerText="Tài xế đang di chuyển đến điểm đón của bạn.";}
+      if(d&&d.status==="done"){clearInterval(pollTimer);document.getElementById('stIcon').innerText="✅";document.getElementById('stTitle').innerText="CHUYẾN ĐI HOÀN THÀNH!";document.getElementById('stDesc').innerText="Cảm ơn bạn đã sử dụng dịch vụ.";}
+    },3000);
   }
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script>
-</body>
-</html>
+  function resetOrder(){clearInterval(pollTimer);document.getElementById('stBox').style.display='none';document.getElementById('formArea').style.display='block';}
+</script></body></html>
+
